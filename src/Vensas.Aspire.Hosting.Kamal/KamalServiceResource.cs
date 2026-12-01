@@ -21,7 +21,7 @@ public class KamalServiceResource : Resource, IResourceWithParent<KamalEnvironme
         TargetResource = resource;
         Parent = environment;
         ServiceName = SanitizeName(resource.Name);
-        IsApp = resource is ProjectResource || resource.HasAnnotationOfType<DockerfileBuildAnnotation>();
+        IsApp = DotnetProjects.TryGetProjectPath(resource, out _) || resource.HasAnnotationOfType<DockerfileBuildAnnotation>();
     }
 
     /// <summary>Gets the resource that is the target of this Kamal service.</summary>

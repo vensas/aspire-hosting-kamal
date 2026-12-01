@@ -343,9 +343,8 @@ internal sealed class KamalPublishingContext(
     {
         var builder = new KamalBuilder { Arch = environment.BuilderArch };
 
-        if (app.TargetResource is ProjectResource project)
+        if (DotnetProjects.TryGetProjectPath(app.TargetResource, out var projectPath))
         {
-            var projectPath = project.GetProjectMetadata().ProjectPath;
             var contextPath = DotnetDockerfileGenerator.FindRepositoryRoot(projectPath);
             var dockerfileName = $"Dockerfile.{app.ServiceName}";
 
@@ -458,7 +457,7 @@ internal sealed class KamalPublishingContext(
 
             {string.Join("\n", configFiles.Select(f => $"- `{f}`"))}
             - `.kamal/secrets` — secret lookups (no literal values)
-            {string.Join("\n", apps.Where(a => a.TargetResource is ProjectResource).Select(a => $"- `Dockerfile.{a.ServiceName}` — generated multi-stage .NET build"))}
+            {string.Join("\n", apps.Where(a => DotnetProjects.TryGetProjectPath(a.TargetResource, out _)).Select(a => $"- `Dockerfile.{a.ServiceName}` — generated multi-stage .NET build"))}
 
             ## Before the first deploy
 

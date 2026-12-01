@@ -24,7 +24,7 @@ var postgres = builder.AddPostgres("postgres").WithDataVolume();
 var db = postgres.AddDatabase("appdb");
 var cache = builder.AddRedis("cache");
 
-builder.AddProject<Projects.Web>("web")
+builder.AddDotnetProject("web", "../Web/Web.csproj")
     .WithExternalHttpEndpoints()
     .WithReference(db)
     .WithReference(cache)
@@ -48,7 +48,7 @@ kamal setup   # first time; afterwards: kamal deploy
 
 | Aspire | Kamal |
 |---|---|
-| Project resource (or container built from a Dockerfile) | App with its own `deploy.yml` (`config/deploy.<name>.yml` for secondary apps) |
+| Project resource (`AddDotnetProject`, or the older `AddProject<T>`) or container built from a Dockerfile | App with its own `deploy.yml` (`config/deploy.<name>.yml` for secondary apps) |
 | Container resource (postgres, redis, ...) | `accessories:` entry in the primary app's config |
 | External http endpoint | `proxy:` (SSL via Let's Encrypt, `app_port` from the endpoint) |
 | Secret parameters, connection strings containing secrets | `env.secret` + `.kamal/secrets` entries resolved from the deployer's environment — no literal secret ever lands in a generated file |
@@ -140,7 +140,7 @@ run `kamal setup` from the publish output. Kamal treats the VM exactly like a pr
   maps `/health` only in the Development environment — expose one explicitly for production,
   e.g. `builder.Services.AddHealthChecks();` + `app.MapHealthChecks("/health");`. Also avoid
   `UseHttpsRedirection()` for the probe path: the proxy probes over plain http.
-- Requires Aspire 13.4+ (builds on the experimental pipeline APIs, `ASPIREPIPELINES00x`).
+- Requires Aspire 17 (builds on the experimental pipeline APIs, `ASPIREPIPELINES00x`).
 - Kamal deploys one app per config file; accessories live in the primary app's config.
   Cross-service references assume all containers share the `kamal` docker network, i.e. a
   single-host (or bridged) setup — the classic Kamal topology.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 – 2026-12-01
+
+- Requires Aspire 17: `Aspire.Hosting` 17.0.0 (from 13.6.4).
+- Projects added with `AddDotnetProject(name, path)`, Aspire 17's replacement for the obsolete
+  `AddProject<T>`, are published as Kamal apps with a generated Dockerfile. Before, their
+  `DotnetProjectResource` was taken for a container without an image and publishing failed. A
+  project is now recognized by its `IProjectMetadata` annotation, which `AddProject<T>` resources
+  carry too.
+- The generated Dockerfile takes the .NET version from the nearest `Directory.Build.props` when the
+  project file sets no `TargetFramework`. Before, such a project got the .NET 10 images.
+- The sample AppHost uses `AddDotnetProject`.
+
 ## 0.1.2 – 2026-11-07
 
 - Bump `Aspire.Hosting` dependency to 13.6.4 (from 13.5.2). This also lifts the
