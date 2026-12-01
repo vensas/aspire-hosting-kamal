@@ -36,21 +36,36 @@ internal static partial class DotnetDockerfileGenerator
 
     public static string DetectDotnetVersion(string projectPath)
     {
-        try
+        if (TryReadTargetFramework(projectPath) is { } fromProject)
         {
-            var content = File.ReadAllText(projectPath);
-            var match = TargetFrameworkRegex().Match(content);
-            if (match.Success)
-            {
-                return match.Groups[1].Value;
-            }
+            return fromProject;
         }
-        catch (IOException)
+
+        // Many repositories set the framework once in Directory.Build.props, which MSBuild imports from the
+        // project's directory or the nearest directory above it.
+        for (var directory = Path.GetDirectoryName(Path.GetFullPath(projectPath)); directory is not null; directory = Path.GetDirectoryName(directory))
         {
-            // Fall through to the default below.
+            var props = Path.Combine(directory, "Directory.Build.props");
+            if (File.Exists(props) && TryReadTargetFramework(props) is { } fromProps)
+            {
+                return fromProps;
+            }
         }
 
         return "10.0";
+    }
+
+    private static string? TryReadTargetFramework(string path)
+    {
+        try
+        {
+            var match = TargetFrameworkRegex().Match(File.ReadAllText(path));
+            return match.Success ? match.Groups[1].Value : null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
     }
 
     /// <summary>

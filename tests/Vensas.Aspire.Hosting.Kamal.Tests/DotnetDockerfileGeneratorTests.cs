@@ -38,6 +38,17 @@ public class DotnetDockerfileGeneratorTests : IDisposable
     }
 
     [Fact]
+    public void DetectDotnetVersion_ReadsDirectoryBuildPropsWhenTheProjectHasNone()
+    {
+        var projectPath = Path.Combine(_root, "src", "Api", "Api.csproj");
+        Directory.CreateDirectory(Path.GetDirectoryName(projectPath)!);
+        File.WriteAllText(projectPath, "<Project Sdk=\"Microsoft.NET.Sdk.Web\"></Project>");
+        File.WriteAllText(Path.Combine(_root, "Directory.Build.props"), "<Project><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>");
+
+        Assert.Equal("11.0", DotnetDockerfileGenerator.DetectDotnetVersion(projectPath));
+    }
+
+    [Fact]
     public void FindRepositoryRoot_PrefersGitDirectory()
     {
         var projectPath = CreateProject("src/Api/Api.csproj");
