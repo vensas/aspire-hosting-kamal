@@ -12,7 +12,7 @@ var db = postgres.AddDatabase("appdb");
 
 var cache = builder.AddRedis("cache");
 
-var api = builder.AddProject<Projects.KamalSample_Api>("api")
+var api = builder.AddDotnetProject("api", "../KamalSample.Api/KamalSample.Api.csproj")
     .WithExternalHttpEndpoints()
     .WithReference(db)
     .WithReference(cache)
@@ -24,10 +24,10 @@ var api = builder.AddProject<Projects.KamalSample_Api>("api")
 
 // Internal-only API: no external endpoint, so no proxy — reachable from the other
 // apps via its network alias (http://orders-web:8080) only.
-var orders = builder.AddProject<Projects.KamalSample_Orders>("orders")
+var orders = builder.AddDotnetProject("orders", "../KamalSample.Orders/KamalSample.Orders.csproj")
     .WithReference(db);
 
-builder.AddProject<Projects.KamalSample_Web>("web")
+builder.AddDotnetProject("web", "../KamalSample.Web/KamalSample.Web.csproj")
     .WithExternalHttpEndpoints()
     .WithReference(api)
     .WithReference(orders)
